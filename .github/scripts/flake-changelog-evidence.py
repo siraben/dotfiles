@@ -31,7 +31,7 @@ def compare_page(repo, old, new, page, timeout):
 
 def print_evidence(body):
     # The action renders the Nix commit message through Handlebars.
-    body = html.unescape(body)
+    body = html.unescape(body.split("<!-- flake-changelog:start -->", 1)[0])
     # Prefer the updater's fenced Nix summary to unrelated PR boilerplate.
     summary = re.search(r"^```[^\n]*\n(Flake lock file updates:\n.*?)^```", body, re.MULTILINE | re.DOTALL)
     if summary:

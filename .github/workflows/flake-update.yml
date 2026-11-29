@@ -112,15 +112,14 @@ jobs:
         run: |
           bash .github/scripts/flake-changelog.sh "$RUNNER_TEMP/flake-changelog-evidence.md" \
             > "$RUNNER_TEMP/flake-changelog.md"
-      - name: Post changelog on the update PR
+      - name: Update the changelog in the PR description
         if: steps.enabled.outputs.configured == 'true'
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
-          {
-            printf '### AI-generated changelog\n\n'
-            cat "$RUNNER_TEMP/flake-changelog.md"
-            printf '\n\n_Review against the lockfile diff and upstream history before merging._\n'
-          } > "$RUNNER_TEMP/flake-changelog-comment.md"
-          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
-            --body-file "$RUNNER_TEMP/flake-changelog-comment.md"
+          pr="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
+          gh api "$pr" --jq '.body | tojson' \
+            | python3 .github/scripts/flake-changelog-pr-body.py "$RUNNER_TEMP/flake-changelog.md" \
+            > "$RUNNER_TEMP/flake-pr-body.json"
+          gh api --method PATCH "$pr" --input "$RUNNER_TEMP/flake-pr-body.json" --silent
