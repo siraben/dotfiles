@@ -14,6 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      pr-number: ${{ steps.update.outputs.pull-request-number }}
+      pr-operation: ${{ steps.update.outputs.pull-request-operation }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
@@ -25,6 +28,7 @@ jobs:
         id: date
         run: echo "date=$(date -u +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
       - name: Update flake.lock
+        id: update
         uses: DeterminateSystems/update-flake-lock@v29
         with:
           token: ${{ secrets.GH_TOKEN }}
@@ -32,3 +36,91 @@ jobs:
           pr-labels: |
             dependencies
             automated
+
+  changelog:
+    needs: lockfile
+    if: >-
+      needs.lockfile.outputs.pr-number != '' &&
+      (needs.lockfile.outputs.pr-operation == 'created' || needs.lockfile.outputs.pr-operation == 'updated')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      PR_NUMBER: ${{ needs.lockfile.outputs.pr-number }}
+    steps:
+      - name: Check whether the changelog is enabled
+        id: enabled
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            echo 'configured=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'No ANTHROPIC_API_KEY Actions secret; skipping changelog.'
+          fi
+      - name: Checkout the workflow revision (not the update branch)
+        if: steps.enabled.outputs.configured == 'true'
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Nix
+        if: steps.enabled.outputs.configured == 'true'
+        uses: DeterminateSystems/nix-installer-action@v23
+      - name: Build Pi from the checked-out lockfile
+        if: steps.enabled.outputs.configured == 'true'
+        run: |
+          pi_path=$(nix build --inputs-from . 'pi#packages.x86_64-linux.default' \
+            --no-link --print-out-paths --no-write-lock-file)
+          echo "$pi_path/bin" >> "$GITHUB_PATH"
+      - name: Collect upstream evidence and lockfile snapshots
+        if: steps.enabled.outputs.configured == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          jq -r '.body' <<< "$pr" > "$RUNNER_TEMP/flake-update-body.md"
+          python3 .github/scripts/flake-changelog-evidence.py "$RUNNER_TEMP/flake-update-body.md" \
+            > "$RUNNER_TEMP/flake-changelog-evidence.md"
+          for side in base head; do
+            sha=$(jq -er --arg side "$side" '.[$side].sha' <<< "$pr")
+            if ! gh api --method GET "repos/$GITHUB_REPOSITORY/contents/flake.lock" \
+              -f "ref=$sha" --jq '.content' | base64 --decode > "$RUNNER_TEMP/$side.lock"; then
+              rm -f "$RUNNER_TEMP/$side.lock"
+              echo "::warning::Could not retrieve the $side lockfile for impact evaluation."
+            fi
+          done
+      - name: Evaluate Home Manager package impact without building
+        if: steps.enabled.outputs.configured == 'true'
+        run: |
+          if [ -s "$RUNNER_TEMP/base.lock" ] && [ -s "$RUNNER_TEMP/head.lock" ] &&
+            timeout 15m python3 .github/scripts/flake-changelog-impact.py \
+              "$RUNNER_TEMP/base.lock" "$RUNNER_TEMP/head.lock" > "$RUNNER_TEMP/flake-impact.md"; then
+            printf '\n\n' >> "$RUNNER_TEMP/flake-changelog-evidence.md"
+            cat "$RUNNER_TEMP/flake-impact.md" >> "$RUNNER_TEMP/flake-changelog-evidence.md"
+          else
+            printf '\n\nHome Manager impact evaluation unavailable; use upstream evidence only.\n' \
+              >> "$RUNNER_TEMP/flake-changelog-evidence.md"
+          fi
+      - name: Generate changelog with Pi
+        if: steps.enabled.outputs.configured == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FLAKE_CHANGELOG_MODEL: ${{ vars.FLAKE_CHANGELOG_MODEL }}
+        run: |
+          bash .github/scripts/flake-changelog.sh "$RUNNER_TEMP/flake-changelog-evidence.md" \
+            > "$RUNNER_TEMP/flake-changelog.md"
+      - name: Post changelog on the update PR
+        if: steps.enabled.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          {
+            printf '### AI-generated changelog\n\n'
+            cat "$RUNNER_TEMP/flake-changelog.md"
+            printf '\n\n_Review against the lockfile diff and upstream history before merging._\n'
+          } > "$RUNNER_TEMP/flake-changelog-comment.md"
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --body-file "$RUNNER_TEMP/flake-changelog-comment.md"
