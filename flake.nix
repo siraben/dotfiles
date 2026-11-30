@@ -13,7 +13,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     pi-subagents = {
-      url = "https://registry.npmjs.org/pi-subagents/-/pi-subagents-0.82.1.tgz";
+      url = "https://registry.npmjs.org/pi-subagents/-/pi-subagents-0.90.0.tgz";
       flake = false;
     };
     pi-tool-summaries = {
@@ -21,13 +21,13 @@
       flake = false;
     };
     pi-btw = {
-      url = "https://registry.npmjs.org/pi-btw/-/pi-btw-0.8.0.tgz";
+      url = "https://registry.npmjs.org/pi-btw/-/pi-btw-0.8.1.tgz";
       flake = false;
     };
     # Published inputs provide runtime-ready bundles. Update release URLs
     # together with packages/*-package-lock.json.
     pi-codex-goal = {
-      url = "https://registry.npmjs.org/pi-codex-goal/-/pi-codex-goal-0.6.1.tgz";
+      url = "https://registry.npmjs.org/pi-codex-goal/-/pi-codex-goal-0.7.11.tgz";
       flake = false;
     };
     pi-ralph-loop = {
@@ -35,7 +35,7 @@
       flake = false;
     };
     pi-web-access = {
-      url = "https://registry.npmjs.org/pi-web-access/-/pi-web-access-0.44.0.tgz";
+      url = "https://registry.npmjs.org/pi-web-access/-/pi-web-access-0.48.0.tgz";
       flake = false;
     };
     context-mode = {
