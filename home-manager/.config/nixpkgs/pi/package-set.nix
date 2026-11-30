@@ -2,9 +2,10 @@
 pkgs.lib.makeScope pkgs.newScope (self: {
   # Keep the host and native-addon ABI together. Published extensions resolve
   # Pi peers through the host rather than linking its private installation tree.
-  runtime = {
-    package = pkgs.pi;
-    nodejs = pkgs.nodejs_22;
+  runtime = rec {
+    nodejs = pkgs.nodejs_latest;
+    # Upstream currently uses its nodejs_22 argument for the actual launcher.
+    package = pkgs.pi.override { nodejs_22 = nodejs; };
   };
   nodejs = self.runtime.nodejs;
   # importNpmLock's hook embeds Node headers and node-gyp at construction time;
