@@ -250,26 +250,26 @@
       "flake": false,
       "locked": {
         "lastModified": 499162500,
-        "narHash": "sha256-rY16r38X528qPOrFq7Xtca8jn/RZuB1KjJJCYMNkL9w=",
+        "narHash": "sha256-dFZcjS7H74QnrjxYyoKZbaBD/cCbav+G900z5hfBEfQ=",
         "type": "tarball",
-        "url": "https://registry.npmjs.org/pi-btw/-/pi-btw-0.8.0.tgz"
+        "url": "https://registry.npmjs.org/pi-btw/-/pi-btw-0.8.1.tgz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://registry.npmjs.org/pi-btw/-/pi-btw-0.8.0.tgz"
+        "url": "https://registry.npmjs.org/pi-btw/-/pi-btw-0.8.1.tgz"
       }
     },
     "pi-codex-goal": {
       "flake": false,
       "locked": {
         "lastModified": 499162500,
-        "narHash": "sha256-cycJAcq8RmUOf5DqSvm+BjNSW3X5AUhjl++K5rmUfG0=",
+        "narHash": "sha256-VLtDvSZ/xeR7pyTriilFvCos7NPh00jBRDlquqqrlKg=",
         "type": "tarball",
-        "url": "https://registry.npmjs.org/pi-codex-goal/-/pi-codex-goal-0.6.1.tgz"
+        "url": "https://registry.npmjs.org/pi-codex-goal/-/pi-codex-goal-0.7.11.tgz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://registry.npmjs.org/pi-codex-goal/-/pi-codex-goal-0.6.1.tgz"
+        "url": "https://registry.npmjs.org/pi-codex-goal/-/pi-codex-goal-0.7.11.tgz"
       }
     },
     "pi-ralph-loop": {
@@ -289,13 +289,13 @@
       "flake": false,
       "locked": {
         "lastModified": 499162500,
-        "narHash": "sha256-K1vEhYqvq/REXXPcNxSZWzFfksvDhC+SETIqhBU9Hls=",
+        "narHash": "sha256-oZs1RSGZOY/gOlvNYl+w3CRDrfu3A8dRJ74CZ1xZeyA=",
         "type": "tarball",
-        "url": "https://registry.npmjs.org/pi-subagents/-/pi-subagents-0.82.1.tgz"
+        "url": "https://registry.npmjs.org/pi-subagents/-/pi-subagents-0.90.0.tgz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://registry.npmjs.org/pi-subagents/-/pi-subagents-0.82.1.tgz"
+        "url": "https://registry.npmjs.org/pi-subagents/-/pi-subagents-0.90.0.tgz"
       }
     },
     "pi-tool-summaries": {
@@ -318,13 +318,13 @@
       "flake": false,
       "locked": {
         "lastModified": 499162500,
-        "narHash": "sha256-rx2JAqvbwlW2DKl9+Xq0gZ+FmmjQLXM536nJ9KuaBkI=",
+        "narHash": "sha256-jEsoEm+Yre+vzbjCYpSsY1tID4Z6AiEZPuq86BkKLx8=",
         "type": "tarball",
-        "url": "https://registry.npmjs.org/pi-web-access/-/pi-web-access-0.44.0.tgz"
+        "url": "https://registry.npmjs.org/pi-web-access/-/pi-web-access-0.48.0.tgz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://registry.npmjs.org/pi-web-access/-/pi-web-access-0.44.0.tgz"
+        "url": "https://registry.npmjs.org/pi-web-access/-/pi-web-access-0.48.0.tgz"
       }
     },
     "root": {
