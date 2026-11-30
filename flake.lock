@@ -38,13 +38,13 @@
       "flake": false,
       "locked": {
         "lastModified": 499162500,
-        "narHash": "sha256-ZZbcDagn2MC1dVZfNRIpNB4WwO4PVqHrP0rryoNkEmw=",
+        "narHash": "sha256-dH91s7Hnk1mS4IwlLrk1JmYZrV9GmpwTbXM2Rgr34w0=",
         "type": "tarball",
-        "url": "https://registry.npmjs.org/context-mode/-/context-mode-1.0.169.tgz"
+        "url": "https://registry.npmjs.org/context-mode/-/context-mode-2.2.4.tgz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://registry.npmjs.org/context-mode/-/context-mode-1.0.169.tgz"
+        "url": "https://registry.npmjs.org/context-mode/-/context-mode-2.2.4.tgz"
       }
     },
     "flake-compat": {

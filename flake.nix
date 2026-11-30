@@ -39,7 +39,7 @@
       flake = false;
     };
     context-mode = {
-      url = "https://registry.npmjs.org/context-mode/-/context-mode-1.0.169.tgz";
+      url = "https://registry.npmjs.org/context-mode/-/context-mode-2.2.4.tgz";
       flake = false;
     };
     mac-app-util = {
@@ -158,7 +158,7 @@
             runtimeInputs = [
               pkgs.git
               pkgs.nix
-              pkgs.nodejs_22
+              pkgs.nodejs_latest
               pkgs.python3
             ];
             text = ''

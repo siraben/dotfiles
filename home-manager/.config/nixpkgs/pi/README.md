@@ -86,8 +86,9 @@ same package derivations. Packages use the scope's `callPackage`; builders use
 Each extension exposes `piPackageRoot` so consumers do not reconstruct its path.
 
 `piPackages.runtime` is the single selection point for the host `package` and
-`nodejs`. The default selects the official upstream Pi package and Node 22.
-The module uses that host and native extension dependencies use that Node ABI.
+`nodejs`. The default builds the upstream Pi package with `nodejs_latest`
+from the pinned nixpkgs. The module uses that host and native extension
+dependencies use the same Node ABI.
 The scope also instantiates nixpkgs's `importNpmLock` hook with the same Node
 headers and node-gyp; changing only the executable would not be sufficient.
 Published extensions resolve Pi peers through the host; no recipe links private
@@ -116,13 +117,11 @@ transform, not per-package `sed` patches.
 
 Subagents installs its published JavaScript release with runtime dependencies
 only. Tool summaries and BTW are source-only TypeScript packages loaded by Pi
-directly. Context Mode uses package-specific native-addon cleanup and a CLI
-wrapper.
+directly. Context Mode ships a dependency-free bundle and gets a CLI wrapper.
 
 `piPackages.context-mode` (also `pkgs.pi-context-mode`) includes the Pi adapter
 and is distinct from nixpkgs's MCP-server-only `context-mode`. The Pi package is
-configured with `autoload = false`. Its native SQLite fallback is built for Pi's
-Node ABI, while normal operation uses Node's FTS5-enabled built-in SQLite.
+configured with `autoload = false` and uses Node's built-in SQLite.
 
 ## Ralph campaigns
 
@@ -172,9 +171,8 @@ flake locking or build validation fails. It never rolls back unrelated
 working-tree changes.
 
 Published package manifests supply the lock inputs; lifecycle scripts are not
-executed during lock generation. Context Mode includes build dependencies;
-subagents, background tasks, Ralph, and web access omit development dependencies to
-match their package recipes. Pi peers are not installed by npm's legacy-peer
+executed during lock generation. Subagents, background tasks, Ralph, and web
+access omit development dependencies to match their package recipes. Pi peers are not installed by npm's legacy-peer
 resolver. Git source locks come from their upstream repositories. `update-pi`
 manages only this repository's package collection.
 

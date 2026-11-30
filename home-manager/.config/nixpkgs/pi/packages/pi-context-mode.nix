@@ -1,56 +1,30 @@
 {
-  buildPiNpmExtension,
+  buildPiExtension,
   lib,
   makeBinaryWrapper,
   nodejs,
-  pkg-config,
-  python3,
   src,
 }:
 
-buildPiNpmExtension {
+buildPiExtension {
   pname = "pi-context-mode";
   packageName = "context-mode";
 
   inherit src;
 
-  npmLock = ./context-mode-package-lock.json;
-
-  nativeBuildInputs = [
-    makeBinaryWrapper
-    pkg-config
-    python3
-  ];
+  nativeBuildInputs = [ makeBinaryWrapper ];
 
   postInstall = ''
-    # better-sqlite3's node-gyp output embeds Python, npm dependency, Node
-    # source, and compiler paths. Keep only the ABI-specific runtime addon.
-    native="$packageDir/node_modules/better-sqlite3"
-    addon="$TMPDIR/better_sqlite3.node"
-    cp "$native/build/Release/better_sqlite3.node" "$addon"
-    rm -rf "$native/build" "$native/deps" "$native/src" "$native/binding.gyp"
-    mkdir -p "$native/build/Release"
-    cp "$addon" "$native/build/Release/better_sqlite3.node"
-
     mkdir -p "$out/bin"
     makeWrapper ${nodejs}/bin/node "$out/bin/context-mode" \
-      --add-flags "$packageDir/cli.bundle.mjs"
+      --add-flags "$packageDir/cli.mjs"
   '';
 
   postPiInstallCheck = ''
-    ${nodejs}/bin/node -e \
-      'require(process.argv[1]);' \
-      "$packageDir/node_modules/better-sqlite3/build/Release/better_sqlite3.node"
-
+    ${nodejs}/bin/node --check "$packageDir/pi/index.js"
     export HOME="$TMPDIR/home"
     mkdir -p "$HOME"
-    ${nodejs}/bin/node --input-type=module - "$packageDir" "$TMPDIR/session.db" <<'JS'
-      const [packageDir, dbPath] = process.argv.slice(2);
-      const { SessionDB } = await import(`file://''${packageDir}/build/session/db.js`);
-      const db = new SessionDB({ dbPath });
-      db.close();
-      await import(`file://''${packageDir}/build/adapters/pi/extension.js`);
-    JS
+    test "$("$out/bin/context-mode" --version)" = '${(lib.importJSON "${src}/package.json").version}'
   '';
 
   meta = {
