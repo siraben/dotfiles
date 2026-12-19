@@ -58,6 +58,7 @@ let
       watch
       wget
       mosh
+      rosh
       nixpkgs-review
       gh
       tea

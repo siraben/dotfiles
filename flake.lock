@@ -336,7 +336,28 @@
         "pi-subagents": "pi-subagents",
         "pi-tool-summaries": "pi-tool-summaries",
         "pi-web-access": "pi-web-access",
+        "rosh": "rosh",
         "siraben-overlay": "siraben-overlay"
+      }
+    },
+    "rosh": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797324187,
+        "narHash": "sha256-4sn/9qSDhBBARXLfsdJbVCsfeDx1OjuxdLWJtwSPXCs=",
+        "owner": "dieracdelta",
+        "repo": "rosh",
+        "rev": "eab5b99fcca43d70ffff2a82527f7390a8f950f2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dieracdelta",
+        "repo": "rosh",
+        "type": "github"
       }
     },
     "siraben-overlay": {

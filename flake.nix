@@ -58,6 +58,10 @@
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rosh = {
+      url = "github:dieracdelta/rosh";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

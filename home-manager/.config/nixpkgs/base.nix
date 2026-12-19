@@ -15,6 +15,7 @@ let
     overlays = [
       inputs.siraben-overlay.overlays.default
       inputs.llm-agents.overlays.shared-nixpkgs
+      inputs.rosh.overlays.default
       (import ./overlay.nix { inherit inputs; })
       inputs.pi.overlays.default
       # Keep Pi extensions on mutually compatible versions pinned in this
