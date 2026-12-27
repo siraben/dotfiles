@@ -62,7 +62,7 @@ let
       nixpkgs-review
       gh
       tea
-      ranger
+      (ranger.overridePythonAttrs { pname = "ranger-fm"; })
       croc
     ]
     ++ (whenNotMinimal ([

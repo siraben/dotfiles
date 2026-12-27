@@ -139,11 +139,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1776328879,
-        "narHash": "sha256-K2ouYg4m8jDKBtHyfNtwampXYss55v4gdQVqAEjX9OQ=",
+        "lastModified": 1798522544,
+        "narHash": "sha256-1LbtYj4ZA8XGAmzbRkxe4JOcCXNjzirv0pS0tz+BNTU=",
         "owner": "siraben",
         "repo": "mac-app-util-py",
-        "rev": "8cb2599b75aef1186aa06c45b9b7b25f852f8b1a",
+        "rev": "661f6e54a9163626e0523d41c2b6878c4dd2193c",
         "type": "github"
       },
       "original": {
