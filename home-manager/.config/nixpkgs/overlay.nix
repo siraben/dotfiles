@@ -10,6 +10,12 @@ final: prev:
     doCheck = false;
   });
 
+  # Upstream ranger renamed its Python distribution to ranger-fm; nixpkgs
+  # still declares pname = "ranger", which fails pythonMetadataCheckPhase.
+  ranger = prev.ranger.overridePythonAttrs (_: {
+    pname = "ranger-fm";
+  });
+
   # NixOS/nix#15638 invalidates ad-hoc zsh/fish signatures during Darwin
   # Mach-O page-hash rewriting, so their check phases hang or receive SIGKILL.
   direnv = prev.direnv.overrideAttrs (_: {
