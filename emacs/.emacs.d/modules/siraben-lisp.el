@@ -55,10 +55,25 @@
   (undo-tree-mode -1)
   (aggressive-indent-mode -1))
 
-(add-hook 'emacs-lisp-mode-hook #'flymake-mode)
+(defun siraben-lisp-flymake ()
+  "Avoid asking Flymake to compile scratch or untrusted Lisp."
+  (when (and buffer-file-name
+             (or (not (fboundp 'trusted-content-p)) (trusted-content-p)))
+    (flymake-mode 1)))
 
-(use-package racket-mode
-  :hook (racket-mode . racket-xp-mode))
+(add-hook 'emacs-lisp-mode-hook #'siraben-lisp-flymake)
+
+(use-package racket-mode)
+
+(defun siraben-racket-tools ()
+  "Start XP only when this buffer's environment supplies Racket."
+  (when (and (derived-mode-p 'racket-mode)
+             (executable-find (if (consp racket-program)
+                                  (car racket-program)
+                                racket-program)))
+    (racket-xp-mode 1)))
+
+(add-hook 'siraben-project-tools-hook #'siraben-racket-tools)
 
 (provide 'siraben-lisp)
 ;;; siraben-lisp.el ends here
