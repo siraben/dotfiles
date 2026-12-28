@@ -33,8 +33,8 @@
   :config
   (setq ediprolog-system 'swi))
 
-;; Leave .pl and .plt to Emacs and Gnuplot.  Prolog projects can use
-;; a directory-local auto-mode-alist for ambiguous extensions.
+;; Prefer interpreter detection for ambiguous Perl and Prolog files.
+(add-to-list 'interpreter-mode-alist '("swipl" . prolog-mode))
 (add-to-list 'auto-mode-alist '("\\.prolog\\'" . prolog-mode))
 
 (provide 'siraben-prolog)

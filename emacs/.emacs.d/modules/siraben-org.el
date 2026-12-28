@@ -92,7 +92,8 @@
                                     ("\\paragraph{%s}" . "\\paragraph*{%s}")
                                     ("\\subparagraph{%s}" . "\\subparagraph*{%s}"))))
 
-(use-package gnuplot)
+(use-package gnuplot
+  :mode ("\\.plt\\'" . gnuplot-mode))
 (use-package htmlize)
 (use-package edit-indirect)
 
