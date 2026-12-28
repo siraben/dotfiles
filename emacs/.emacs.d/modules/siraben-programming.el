@@ -46,7 +46,6 @@
 (require 'siraben-lisp)
 (require 'siraben-nix)
 (require 'siraben-prolog)
-(require 'siraben-python)
 (require 'siraben-rust)
 (require 'siraben-sml)
 (require 'siraben-typescript)
