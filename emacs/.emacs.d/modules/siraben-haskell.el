@@ -21,10 +21,7 @@
 
 ;;; Code:
 
-(use-package flycheck-haskell)
-
 (use-package haskell-mode
-  :mode "\\.hs"
   :config
   (setq haskell-process-suggest-add-package nil)
   (defvar haskell-prettify-symbols-alist
@@ -60,26 +57,19 @@
 
   (require 'siraben-capabilities)
   (defun siraben--haskell-mode-setup ()
-    (subword-mode             t)
+    (subword-mode 1)
     ;; `interactive-haskell-mode' shells out to ghci/cabal/stack; only
     ;; turn it on when one of them is installed.
     (when (siraben-have-p '("ghci" "cabal" "stack" "ghc"))
       (interactive-haskell-mode t)
       (when (fboundp 'diminish)
         (diminish 'interactive-haskell-mode)))
-    (when (and (fboundp 'flycheck-haskell-setup)
-               (siraben-have-p '("ghc" "cabal" "stack")))
-      (flycheck-haskell-setup))
     (setq-local prettify-symbols-alist haskell-prettify-symbols-alist)
     (prettify-symbols-mode 1)
     (haskell-indentation-mode t))
 
   (add-hook 'haskell-mode-hook #'siraben--haskell-mode-setup)
-  (add-hook 'inferior-haskell-mode-hook (lambda () (paredit-mode -1)))
-  )
-
-;; (use-package lsp-haskell)
-
+  (add-hook 'inferior-haskell-mode-hook (lambda () (paredit-mode -1))))
 
 (provide 'siraben-haskell)
 ;;; siraben-haskell.el ends here
