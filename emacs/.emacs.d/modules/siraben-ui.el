@@ -50,26 +50,16 @@
 (setq use-short-answers t)
 
 ;; Extra mode line modes.
-(defun siraben--battery-available-p ()
-  "Return non-nil if this system has a real, queryable battery.
-Guards against `fancy-battery-mode' crashing on desktops/VMs where the
-platform battery driver returns \"N/A\" for all fields (notably Windows
-VMs and physical desktops)."
+(defun siraben--setup-battery ()
+  "Show the built-in battery indicator when a percentage is available."
   (require 'battery)
-  (and battery-status-function
-       (let ((data (ignore-errors (funcall battery-status-function))))
-         (and data
-              (let ((pct (cdr (assq ?p data))))
-                (and (stringp pct)
-                     (not (member pct '("" "N/A")))
-                     (ignore-errors (> (string-to-number pct) 0))))))))
+  (when-let* ((status (and battery-status-function
+                           (ignore-errors (funcall battery-status-function))))
+              (percent (alist-get ?p status))
+              (_ (string-match-p "[0-9]" percent)))
+    (display-battery-mode 1)))
 
-(use-package fancy-battery
-  :hook (after-init . (lambda ()
-                        (when (siraben--battery-available-p)
-                          (fancy-battery-mode))))
-  :config
-  (setq fancy-battery-show-percentage t))
+(add-hook 'after-init-hook #'siraben--setup-battery)
 
 ;; Make viewing PDFs better on HiDPI displays
 (setq doc-view-resolution 230)

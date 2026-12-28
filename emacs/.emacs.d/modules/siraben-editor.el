@@ -80,13 +80,7 @@ Enables auto-fill mode and spell checking."
     (setq-local electric-pair-inhibit-predicate #'siraben-writing-pair-inhibit-p))
   (visual-line-mode 1))
 
-;; This will be handled by the diminish package configuration
-
 (add-hook 'text-mode-hook #'siraben-enable-writing-modes)
-(add-hook 'markdown-mode-hook #'siraben-enable-writing-modes)
-(add-hook 'org-mode-hook #'siraben-enable-writing-modes)
-
-;; De-duplicate kill ring entries.
 (setq kill-do-not-save-duplicates t)
 
 ;; Save the system clipboard when we put something in the kill ring in
@@ -103,15 +97,6 @@ Enables auto-fill mode and spell checking."
   '(define-key dired-mode-map (kbd "M-G") nil))
 
 (setq ffap-machine-p-known 'reject)
-
-(use-package dashboard
-  :hook (after-init . dashboard-open)
-  :config
-  (setq dashboard-startupify-list (remq 'dashboard-insert-footer dashboard-startupify-list))
-  (setq dashboard-startup-banner 'logo
-        dashboard-items '((recents . 10))
-        dashboard-center-content t)
-  (dashboard-setup-startup-hook))
 
 ;;; Stefan Monnier <foo at acm.org>. It is the opposite of fill-paragraph
 (defun unfill-paragraph (&optional region)
@@ -143,7 +128,9 @@ Enables auto-fill mode and spell checking."
       backup-inhibited nil
       delete-old-versions t)
 
-(setq recentf-max-saved-items 10000
+(add-hook 'after-init-hook #'recentf-mode)
+(setq recentf-auto-cleanup 300
+      recentf-max-saved-items 10000
       recentf-exclude '("/tmp/" "/ssh:" "/sudo:"))
 
 (show-paren-mode 1)

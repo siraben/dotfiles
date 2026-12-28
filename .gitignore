@@ -25,6 +25,9 @@ emacs/.emacs.d/multisession
 emacs/.emacs.d/org-roam.db
 emacs/.emacs.d/projectile-bookmarks.eld
 emacs/.emacs.d/projects
+emacs/.emacs.d/projects.eld
+emacs/.emacs.d/recentf.eld
+emacs/.emacs.d/var/
 emacs/.emacs.d/recentf
 emacs/.emacs.d/recentf.bak
 emacs/.emacs.d/straight/build-cache.el
