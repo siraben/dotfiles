@@ -24,7 +24,6 @@
 ;;
 ;; Use:
 ;;   (siraben-have-p "rust-analyzer")            ; buffer environment lookup
-;;   (siraben-when-program "clang-format" ...)   ; eval body conditionally
 ;;
 ;; Lookups deliberately use the current buffer environment without a cache.
 
@@ -39,13 +38,12 @@ PROGRAM may be a string or a list of alternatives."
         ((listp program) (cl-some #'siraben-have-p program))
         (t (executable-find program))))
 
-(defmacro siraben-when-program (program &rest body)
-  "Evaluate BODY only if PROGRAM is installed.
-PROGRAM is a string (or list of alternatives) accepted by
-`siraben-have-p'.  Returns the body's value or nil."
-  (declare (indent 1))
-  `(when (siraben-have-p ,program)
-     ,@body))
+;; ---------------------------------------------------------------------------
+;; Eglot helpers
+
+(defvar-local siraben-typescript-use-tsc nil
+  "Prefer TypeScript 7's built-in LSP in this project.")
+(put 'siraben-typescript-use-tsc 'safe-local-variable #'booleanp)
 
 (defconst siraben-lsp-servers
   '((((python-mode . "python") (python-ts-mode . "python"))
@@ -64,7 +62,8 @@ PROGRAM is a string (or list of alternatives) accepted by
      ("nixd") ("nil"))
     (((haskell-mode . "haskell"))
      ("haskell-language-server-wrapper" "--lsp")
-     ("haskell-language-server" "--lsp"))
+     ;; Limit HLS worker contention when other projects are indexing.
+     ("haskell-language-server" "--lsp" "-j" "2"))
     (((tuareg-mode . "ocaml") (caml-mode . "ocaml") (ocaml-ts-mode . "ocaml")
       (reason-mode . "reason"))
      ("ocamllsp"))
@@ -79,9 +78,23 @@ PROGRAM is a string (or list of alternatives) accepted by
 
 (defun siraben-eglot-contact (group)
   "Resolve GROUP's command in the requesting buffer, after direnv."
-  (cl-loop for (program . args) in (cdr group)
-           for path = (siraben-have-p program)
-           when path return (cons path args)))
+  (let ((commands (cdr group)))
+    (cond
+     ;; Prefer direct startup for a Nix-provided toolchain.  Elsewhere
+     ;; the wrapper chooses among the installed compiler versions.
+     ((and (assq 'haskell-mode (car group)) (getenv "IN_NIX_SHELL")
+           (cl-every (lambda (tool)
+                       (string-prefix-p "/nix/store/" (or (siraben-have-p tool) "")))
+                     '("ghc" "haskell-language-server")))
+      (setq commands (reverse commands)))
+     ((and (assq 'typescript-mode (car group)) siraben-typescript-use-tsc)
+      (push '("tsc" "--lsp" "--stdio") commands)))
+    (cl-loop for (program . args) in commands
+             for path = (siraben-have-p program)
+             when path return (cons path args))))
+
+;; ---------------------------------------------------------------------------
+;; Reporting
 
 (defun siraben-capabilities-report ()
   "Display a buffer listing which optional tools are detected.
@@ -91,7 +104,7 @@ Useful to see at a glance what is enabled on the current host."
         (buf (get-buffer-create "*siraben-capabilities*"))
         (tools (append (cl-loop for group in siraben-lsp-servers
                                 append (mapcar #'car (cdr group)))
-                       '("clang-format" "rustfmt" "black" "ruff" "prettier"
+                       '("tsc" "clang-format" "rustfmt" "black" "ruff" "prettier"
                          "nixfmt" "ormolu" "stylish-haskell" "cargo" "rustc"
                          "cabal" "stack" "ghc" "nix" "make" "python" "python3"
                          "zsh" "bash" "fish" "pwsh" "sbcl" "ccl" "clisp"
