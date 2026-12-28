@@ -58,14 +58,17 @@
   (require 'siraben-capabilities)
   (defun siraben--haskell-mode-setup ()
     (subword-mode 1)
-    ;; `interactive-haskell-mode' shells out to ghci/cabal/stack; only
-    ;; turn it on when one of them is installed.
-    (when (siraben-have-p '("ghci" "cabal" "stack" "ghc"))
-      (interactive-haskell-mode 1))
     (setq-local prettify-symbols-alist haskell-prettify-symbols-alist)
     (prettify-symbols-mode 1)
     (haskell-indentation-mode t))
 
+  (defun siraben-haskell-tools ()
+    "Enable GHCi integration once the project toolchain is visible."
+    (when (derived-mode-p 'haskell-mode)
+      (interactive-haskell-mode
+       (if (siraben-have-p '("ghci" "cabal" "stack" "ghc")) 1 -1))))
+
+  (add-hook 'siraben-project-tools-hook #'siraben-haskell-tools)
   (add-hook 'haskell-mode-hook #'siraben--haskell-mode-setup)
   (add-hook 'inferior-haskell-mode-hook (lambda () (paredit-mode -1))))
 

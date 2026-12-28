@@ -71,6 +71,7 @@
 (require 'siraben-core)
 (require 'siraben-capabilities)
 (require 'siraben-packages)
+(require 'siraben-projects)
 (require 'siraben-ui)
 (require 'siraben-fonts)
 (require 'siraben-keybindings)

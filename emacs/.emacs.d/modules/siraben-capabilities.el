@@ -25,17 +25,12 @@
 ;; Use:
 ;;   (siraben-have-p "rust-analyzer")            ; buffer environment lookup
 ;;   (siraben-when-program "clang-format" ...)   ; eval body conditionally
-;;   (siraben-eglot-ensure-if-server-available)  ; safe LSP hook
 ;;
 ;; Lookups deliberately use the current buffer environment without a cache.
 
 ;;; Code:
 
 (require 'cl-lib)
-
-(defun siraben-capabilities-refresh ()
-  "Refresh capability reporting (lookups are uncached)."
-  (interactive))
 
 (defun siraben-have-p (program)
   "Find PROGRAM in this buffer's `exec-path', without cross-project caching.
@@ -52,97 +47,41 @@ PROGRAM is a string (or list of alternatives) accepted by
   `(when (siraben-have-p ,program)
      ,@body))
 
-;; ---------------------------------------------------------------------------
-;; eglot helpers
+(defconst siraben-lsp-servers
+  '((((python-mode . "python") (python-ts-mode . "python"))
+     ("basedpyright-langserver" "--stdio") ("pyright-langserver" "--stdio")
+     ("pylsp"))
+    (((rust-mode . "rust") (rust-ts-mode . "rust"))
+     ("rust-analyzer"))
+    (((js-mode . "javascript") (js-ts-mode . "javascript")
+      (typescript-mode . "typescript") (typescript-ts-mode . "typescript")
+      (tsx-ts-mode . "typescriptreact"))
+     ("typescript-language-server" "--stdio"))
+    (((c-mode . "c") (c-ts-mode . "c") (c++-mode . "cpp")
+      (c++-ts-mode . "cpp") (objc-mode . "objective-c"))
+     ("clangd") ("ccls"))
+    (((nix-mode . "nix") (nix-ts-mode . "nix"))
+     ("nixd") ("nil"))
+    (((haskell-mode . "haskell"))
+     ("haskell-language-server-wrapper" "--lsp")
+     ("haskell-language-server" "--lsp"))
+    (((tuareg-mode . "ocaml") (caml-mode . "ocaml") (ocaml-ts-mode . "ocaml")
+      (reason-mode . "reason"))
+     ("ocamllsp"))
+    (((kotlin-mode . "kotlin") (kotlin-ts-mode . "kotlin"))
+     ("kotlin-lsp" "--stdio")))
+  "Groups of (MODE . LANGUAGE-ID) pairs followed by ordered server commands.")
 
-(defvar siraben-lsp-servers
-  '((python-mode . (("basedpyright-langserver" "--stdio") ("pyright-langserver" "--stdio") ("pylsp") ("jedi-language-server")))
-    (python-ts-mode . (("basedpyright-langserver" "--stdio") ("pyright-langserver" "--stdio") ("pylsp") ("jedi-language-server")))
-    (rust-mode . (("rust-analyzer")))
-    (rust-ts-mode . (("rust-analyzer")))
-    (typescript-mode . (("typescript-language-server" "--stdio")))
-    (typescript-ts-mode . (("typescript-language-server" "--stdio")))
-    (tsx-ts-mode . (("typescript-language-server" "--stdio")))
-    (js-mode . (("typescript-language-server" "--stdio")))
-    (js-ts-mode . (("typescript-language-server" "--stdio")))
-    (kotlin-mode . (("kotlin-language-server")))
-    (c-mode . (("clangd") ("ccls")))
-    (c++-mode . (("clangd") ("ccls")))
-    (c-ts-mode . (("clangd") ("ccls")))
-    (c++-ts-mode . (("clangd") ("ccls")))
-    (nix-mode . (("nil") ("nixd") ("rnix-lsp")))
-    (haskell-mode . (("haskell-language-server-wrapper" "--lsp") ("haskell-language-server" "--lsp")))
-    (tuareg-mode . (("ocamllsp"))))
-  "Mode to ordered LSP commands.  Eligibility and contacts share this registry.
-Bare tsserver is not an LSP server and is deliberately not an alternative.")
+(defun siraben-lsp-group ()
+  "Return the server group for the current major mode."
+  (cl-find-if (lambda (group) (assq major-mode (car group)))
+              siraben-lsp-servers))
 
-(defun siraben-python-ruff-server-p ()
-  "Return non-nil if this environment's Ruff implements `ruff server'."
-  (when-let* ((ruff (siraben-have-p "ruff")))
-    (eq 0 (call-process ruff nil nil nil "server" "--help"))))
-
-(defun siraben-eglot-contact (&optional _interactive _project)
-  "Resolve an Eglot contact in the requesting buffer's environment."
-  (if (and (memq major-mode '(python-mode python-ts-mode))
-           (siraben-have-p "rass")
-           (siraben-have-p "basedpyright-langserver")
-           (siraben-python-ruff-server-p))
-      (list (siraben-have-p "rass") "--"
-            (siraben-have-p "basedpyright-langserver") "--stdio" "--"
-            (siraben-have-p "ruff") "server")
-    (cl-loop for command in (cdr (assq major-mode siraben-lsp-servers))
-             for executable = (siraben-have-p (car command))
-             when executable return (cons executable (cdr command)))))
-
-(defcustom siraben-eglot-idle-delay 0.5
-  "Idle seconds before automatically starting a language server."
-  :type 'number
-  :group 'tools)
-
-(defvar-local siraben-eglot--ensure-timer nil
-  "Pending idle timer for this buffer's automatic Eglot connection.")
-
-(defun siraben-eglot--cancel-ensure ()
-  "Cancel this buffer's pending automatic Eglot connection."
-  (when (timerp siraben-eglot--ensure-timer)
-    (cancel-timer siraben-eglot--ensure-timer))
-  (setq siraben-eglot--ensure-timer nil))
-
-(defun siraben-eglot--ensure-buffer (buffer)
-  "Start Eglot in BUFFER if it is still live and eligible."
-  (when (buffer-live-p buffer)
-    (with-current-buffer buffer
-      (setq siraben-eglot--ensure-timer nil)
-      (when (and buffer-file-name
-                 (not (file-remote-p buffer-file-name)))
-        ;; Apply the project environment before checking for its server.
-        (when (and (fboundp 'envrc-mode)
-                   (not (bound-and-true-p envrc-mode))
-                   (siraben-have-p "direnv"))
-          (envrc-mode 1)
-          (siraben-capabilities-refresh))
-        (when (siraben-eglot-contact)
-          (require 'eglot)
-          (unless (eglot-managed-p)
-            (eglot-ensure)))))))
-
-(defun siraben-eglot-ensure-if-server-available ()
-  "Defer automatic Eglot startup until idle and a server is available.
-Check executable availability in the callback so project environments
-can supply servers that are absent from the initial PATH."
-  (when (and buffer-file-name
-             (not (file-remote-p buffer-file-name))
-             (assq major-mode siraben-lsp-servers))
-    (siraben-eglot--cancel-ensure)
-    (add-hook 'kill-buffer-hook #'siraben-eglot--cancel-ensure nil t)
-    (add-hook 'change-major-mode-hook #'siraben-eglot--cancel-ensure nil t)
-    (setq siraben-eglot--ensure-timer
-          (run-with-idle-timer siraben-eglot-idle-delay nil
-                               #'siraben-eglot--ensure-buffer
-                               (current-buffer)))))
-
-;; ---------------------------------------------------------------------------
-;; Reporting
+(defun siraben-eglot-contact (group)
+  "Resolve GROUP's command in the requesting buffer, after direnv."
+  (cl-loop for (program . args) in (cdr group)
+           for path = (siraben-have-p program)
+           when path return (cons path args)))
 
 (defun siraben-capabilities-report ()
   "Display a buffer listing which optional tools are detected.
@@ -150,27 +89,13 @@ Useful to see at a glance what is enabled on the current host."
   (interactive)
   (let ((source (current-buffer))
         (buf (get-buffer-create "*siraben-capabilities*"))
-        (tools '(;; LSP servers
-                 "basedpyright-langserver" "pyright-langserver" "pylsp"
-                 "rust-analyzer"
-                 "typescript-language-server" "tsserver"
-                 "clangd" "ccls"
-                 "nil" "nixd"
-                 "haskell-language-server-wrapper"
-                 "kotlin-language-server"
-                 ;; Formatters / linters
-                 "clang-format" "rustfmt" "black" "ruff"
-                 "prettier" "nixfmt" "ormolu" "stylish-haskell"
-                 ;; Multiplexers
-                 "rass"
-                 ;; Build / package tools
-                 "cargo" "rustc" "cabal" "stack" "ghc" "nix" "make"
-                 ;; Shells
-                 "zsh" "bash" "fish" "pwsh"
-                 ;; Lisps
-                 "sbcl" "ccl" "clisp"
-                 ;; Misc
-                 "git" "rg" "direnv")))
+        (tools (append (cl-loop for group in siraben-lsp-servers
+                                append (mapcar #'car (cdr group)))
+                       '("clang-format" "rustfmt" "black" "ruff" "prettier"
+                         "nixfmt" "ormolu" "stylish-haskell" "cargo" "rustc"
+                         "cabal" "stack" "ghc" "nix" "make" "python" "python3"
+                         "zsh" "bash" "fish" "pwsh" "sbcl" "ccl" "clisp"
+                         "git" "rg" "direnv"))))
     (with-current-buffer buf
       (let ((inhibit-read-only t))
         (erase-buffer)

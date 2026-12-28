@@ -46,10 +46,10 @@
 (require 'siraben-capabilities)
 
 (defun siraben--maybe-enable-clang-format ()
-  "Enable `clang-format+-mode' iff a clang-format binary is installed."
-  (when (and (fboundp 'clang-format+-mode)
-             (siraben-have-p "clang-format"))
-    (clang-format+-mode 1)))
+  "Use clang-format for CC Mode when supplied by the project."
+  (when (derived-mode-p 'c-mode 'c++-mode)
+    (cond ((siraben-have-p "clang-format") (clang-format+-mode 1))
+          ((bound-and-true-p clang-format+-mode) (clang-format+-mode -1)))))
 
 (defun siraben-c-setup ()
   "Configure C indentation and symbols."
@@ -58,8 +58,7 @@
   (prettify-symbols-mode 1))
 
 (add-hook 'c-mode-hook #'siraben-c-setup)
-(add-hook 'c-mode-hook #'siraben--maybe-enable-clang-format)
-(add-hook 'c++-mode-hook #'siraben--maybe-enable-clang-format)
+(add-hook 'siraben-project-tools-hook #'siraben--maybe-enable-clang-format)
 
 (with-eval-after-load 'cc-mode
   (define-key c-mode-base-map (kbd "s-b") #'recompile))

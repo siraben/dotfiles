@@ -21,8 +21,7 @@
 
 ;;; Code:
 
-(use-package tuareg
-  :hook (tuareg-mode . siraben-eglot-ensure-if-server-available))
+(use-package tuareg)
 
 (provide 'siraben-ocaml)
 ;;; siraben-ocaml.el ends here
