@@ -19,7 +19,6 @@
  ("edit-indirect" . "82a28d8a85277cfe453af464603ea330eae41c05")
  ("el-get" . "5c1e9c10860f35a1ee6e56b8d19505913b1c2ff2")
  ("emacs-async" . "93be69563f6f25ee48977878110de3912b1d6d72")
- ("emacs-clang-format-plus" . "ddd4bfe1a13c2fd494ce339a320a51124c1d2f68")
  ("emacs-reformatter" . "2bd8818f3f2119a3876e574a437495214c87bc81")
  ("emacs-solidity" . "8ba549e429e86778a0e079648f3bc3463fcb15f6")
  ("emacsmirror-mirror" . "26d944cdd362c63d02539d52296987bbb80082a3")

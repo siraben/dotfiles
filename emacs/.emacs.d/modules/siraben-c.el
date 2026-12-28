@@ -22,7 +22,8 @@
 ;;; Code:
 
 ;; Code auto completion packages for C code.
-(use-package clang-format+)
+(use-package clang-format
+  :commands clang-format-buffer)
 
 (defvar c-prettify-symbols-alist
   '(("->"     . ?→)
@@ -43,13 +44,17 @@
     ("y_1" . (?y (Br . Bl) ?₁))
     ("y_2" . (?y (Br . Bl) ?₂))))
 
-(require 'siraben-capabilities)
+(defun siraben-c-format-on-save ()
+  "Use the project's clang-format only when it specifies a style file."
+  (when (and (not (file-remote-p default-directory))
+             (executable-find "clang-format")
+             (or (locate-dominating-file default-directory ".clang-format")
+                 (locate-dominating-file default-directory "_clang-format")))
+    (clang-format-buffer "file" buffer-file-name)))
 
-(defun siraben--maybe-enable-clang-format ()
-  "Use clang-format for CC Mode when supplied by the project."
-  (when (derived-mode-p 'c-mode 'c++-mode)
-    (cond ((siraben-have-p "clang-format") (clang-format+-mode 1))
-          ((bound-and-true-p clang-format+-mode) (clang-format+-mode -1)))))
+(defun siraben-c-enable-formatting ()
+  "Check the current environment at save time."
+  (add-hook 'before-save-hook #'siraben-c-format-on-save nil t))
 
 (defun siraben-c-setup ()
   "Configure C indentation and symbols."
@@ -58,7 +63,8 @@
   (prettify-symbols-mode 1))
 
 (add-hook 'c-mode-hook #'siraben-c-setup)
-(add-hook 'siraben-project-tools-hook #'siraben--maybe-enable-clang-format)
+(dolist (hook '(c-mode-hook c++-mode-hook c-ts-mode-hook c++-ts-mode-hook))
+  (add-hook hook #'siraben-c-enable-formatting))
 
 (with-eval-after-load 'cc-mode
   (define-key c-mode-base-map (kbd "s-b") #'recompile))
