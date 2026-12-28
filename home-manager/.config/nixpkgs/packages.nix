@@ -53,6 +53,7 @@ let
   ];
   languageServers = with pkgs; [
     basedpyright
+    nixd
     ruff
   ];
   sharedPackages =
