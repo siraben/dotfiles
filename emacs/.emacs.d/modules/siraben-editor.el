@@ -129,7 +129,9 @@ Enables auto-fill mode and spell checking."
       delete-old-versions t)
 
 (add-hook 'after-init-hook #'recentf-mode)
-(setq recentf-auto-cleanup 300
+;; Checking up to 10,000 paths can wake sleeping drives or block on mounts.
+;; Run M-x recentf-cleanup explicitly to remove stale entries.
+(setq recentf-auto-cleanup 'never
       recentf-max-saved-items 10000
       recentf-exclude '("/tmp/" "/ssh:" "/sudo:"))
 

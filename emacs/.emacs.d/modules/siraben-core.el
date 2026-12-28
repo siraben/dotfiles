@@ -31,7 +31,7 @@
 (defun siraben-insert-time ()
   "Insert the date and time into the current buffer."
   (interactive)
-  (shell-command "date '+%A, %B %d, %Y at %R'" 1))
+  (insert (format-time-string "%A, %B %d, %Y at %R\n")))
 
 (defun siraben-new-diary-entry ()
   "Create a new buffer with a new diary entry with Org mode."
