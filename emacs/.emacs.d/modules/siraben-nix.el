@@ -21,7 +21,6 @@
 
 ;;; Code:
 
-
 (use-package nix-mode
   :hook (nix-mode . subword-mode))
 
