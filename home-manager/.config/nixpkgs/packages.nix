@@ -68,7 +68,6 @@ let
     ++ (whenNotMinimal ([
       # CLI tools (headless + full)
       agent-deck
-      claude-code
       codex
       bat
       borgbackup

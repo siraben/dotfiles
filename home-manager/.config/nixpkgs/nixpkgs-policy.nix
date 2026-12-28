@@ -16,7 +16,6 @@
       "spotify-unwrapped"
       "zoom"
       "aspell-dict-en-science"
-      "claude-code"
       "pi-context-mode"
     ];
     nixpkgs.config.allowUnfreePredicate =

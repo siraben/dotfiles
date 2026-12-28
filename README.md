@@ -20,7 +20,7 @@ Home configurations use `{arch}-{os}-{profile}` triple naming:
 | Profile    | Description                          | Packages                                                  |
 |------------|--------------------------------------|-----------------------------------------------------------|
 | `minimal`  | Bare essentials                      | bash, curl, htop, vim, wget, mosh, gh, ranger, croc, etc. |
-| `headless` | CLI-only tools                | minimal + Pi, Agent Deck, Claude Code, Codex, bat, ripgrep, jq, etc.      |
+| `headless` | CLI-only tools                | minimal + Pi, Agent Deck, Codex, bat, ripgrep, jq, etc.      |
 | `full`     | Everything including GUI and dev     | headless + Emacs, Node.js, Python, Typst; Firefox/Kitty on Linux      |
 
 Available configurations:
