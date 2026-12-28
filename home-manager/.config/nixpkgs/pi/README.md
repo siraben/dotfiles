@@ -80,7 +80,7 @@ scope.
 
 `pkgs.piPackages` is a `lib.makeScope` package set: `subagents`,
 `background-tasks`, `tool-summaries`, `btw`, `codex-goal`, `ralph-loop`, `web-access`,
-`context-mode`, and the companion `cua-driver`. Top-level aliases reference the
+and the companion `cua-driver`. Top-level aliases reference the
 same package derivations. Packages use the scope's `callPackage`; builders use
 `lib.extendMkDerivation`.
 Each extension exposes `piPackageRoot` so consumers do not reconstruct its path.
@@ -117,11 +117,7 @@ transform, not per-package `sed` patches.
 
 Subagents installs its published JavaScript release with runtime dependencies
 only. Tool summaries and BTW are source-only TypeScript packages loaded by Pi
-directly. Context Mode ships a dependency-free bundle and gets a CLI wrapper.
-
-`piPackages.context-mode` (also `pkgs.pi-context-mode`) includes the Pi adapter
-and is distinct from nixpkgs's MCP-server-only `context-mode`. The Pi package is
-configured with `autoload = false` and uses Node's built-in SQLite.
+directly.
 
 ## Ralph campaigns
 

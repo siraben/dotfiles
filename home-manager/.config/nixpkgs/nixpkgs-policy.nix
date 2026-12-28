@@ -9,15 +9,7 @@
   config = {
     # A normal list definition lets other modules append names. Use mkForce to
     # replace the complete allowlist rather than extending it.
-    siraben.allowedUnfreePackages = [
-      "discord"
-      "slack"
-      "spotify"
-      "spotify-unwrapped"
-      "zoom"
-      "aspell-dict-en-science"
-      "pi-context-mode"
-    ];
+    siraben.allowedUnfreePackages = [ ];
     nixpkgs.config.allowUnfreePredicate =
       pkg: builtins.elem (lib.getName pkg) config.siraben.allowedUnfreePackages;
   };

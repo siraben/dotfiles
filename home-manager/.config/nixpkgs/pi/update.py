@@ -27,7 +27,6 @@ NPM = {
     "pi-codex-goal": ("codex-goal", "pi-codex-goal", False),
     "pi-ralph-loop": ("ralph-loop", "pi-ralph-loop", False),
     "pi-web-access": ("web-access", "pi-web-access", False),
-    "context-mode": ("context-mode", "pi-context-mode", False),
     "pi-background-tasks": ("background-tasks", "pi-background-tasks", False),
 }
 
@@ -281,7 +280,6 @@ def main():
             "codex-goal",
             "ralph-loop",
             "web-access",
-            "context-mode",
         ]
         expression = (
             "let f = builtins.getFlake (toString ./.); "

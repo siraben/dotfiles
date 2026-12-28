@@ -43,13 +43,6 @@ let
       value = packagePath packages.web-access;
       shareWithSubagents = true;
     }
-    {
-      value = {
-        source = packagePath packages.context-mode;
-        autoload = false;
-      };
-      shareWithSubagents = false;
-    }
   ];
 
   packageSource = package: if builtins.isString package then package else package.source;
@@ -145,7 +138,6 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
-    home.packages = [ packages.context-mode ];
     home.sessionVariables = {
       PI_BG_DISABLE_PI_TELEMETRY = "1";
       PI_BG_DISABLE_UPDATE_CHECK = "1";

@@ -29,19 +29,6 @@
         "type": "github"
       }
     },
-    "context-mode": {
-      "flake": false,
-      "locked": {
-        "lastModified": 499162500,
-        "narHash": "sha256-dH91s7Hnk1mS4IwlLrk1JmYZrV9GmpwTbXM2Rgr34w0=",
-        "type": "tarball",
-        "url": "https://registry.npmjs.org/context-mode/-/context-mode-2.2.4.tgz"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://registry.npmjs.org/context-mode/-/context-mode-2.2.4.tgz"
-      }
-    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -323,7 +310,6 @@
     },
     "root": {
       "inputs": {
-        "context-mode": "context-mode",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
         "mac-app-util": "mac-app-util",

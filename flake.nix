@@ -38,10 +38,6 @@
       url = "https://registry.npmjs.org/pi-web-access/-/pi-web-access-0.48.0.tgz";
       flake = false;
     };
-    context-mode = {
-      url = "https://registry.npmjs.org/context-mode/-/context-mode-2.2.4.tgz";
-      flake = false;
-    };
     mac-app-util = {
       url = "github:siraben/mac-app-util-py";
       inputs.nixpkgs.follows = "nixpkgs";
