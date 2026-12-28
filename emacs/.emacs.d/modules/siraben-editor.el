@@ -133,6 +133,31 @@ Enables auto-fill mode and spell checking."
       recentf-max-saved-items 10000
       recentf-exclude '("/tmp/" "/ssh:" "/sudo:"))
 
+(use-package dashboard
+  :commands dashboard-open
+  :config
+  (setq dashboard-startup-banner 'logo
+        dashboard-items '((recents . 10))
+        dashboard-center-content t
+        dashboard-startupify-list
+        (remq 'dashboard-insert-footer dashboard-startupify-list)))
+
+(defun siraben-dashboard-buffer ()
+  "Refresh and return the home screen for an empty Emacs client."
+  (require 'dashboard)
+  (dashboard-insert-startupify-lists t)
+  (get-buffer dashboard-buffer-name))
+
+(defun siraben-show-home-screen ()
+  "Show the dashboard when startup leaves the scratch window selected."
+  ;; Set this after command-line processing so opening a file stays focused.
+  (unless (or noninteractive initial-buffer-choice)
+    (setq initial-buffer-choice #'siraben-dashboard-buffer)
+    (when (and (not (daemonp)) (eq (window-buffer) (get-buffer "*scratch*")))
+      (dashboard-open))))
+
+(add-hook 'emacs-startup-hook #'siraben-show-home-screen)
+
 (show-paren-mode 1)
 (setq show-paren-delay 0)
 
