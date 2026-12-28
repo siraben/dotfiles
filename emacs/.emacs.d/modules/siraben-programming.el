@@ -39,6 +39,23 @@
 ;; Color only the new process output, not the entire growing buffer.
 (add-hook 'compilation-filter-hook #'ansi-color-compilation-filter)
 
+(defcustom siraben-format-on-save t
+  "Format C, C++ and Rust buffers before saving when their tools are ready."
+  :type 'boolean :group 'tools)
+(put 'siraben-format-on-save 'safe-local-variable #'null)
+
+(defun siraben-format-on-save-p ()
+  "Avoid running the wrong formatter while a project shell is unavailable."
+  (and siraben-format-on-save
+       (not (file-remote-p default-directory))
+       (not (bound-and-true-p untrusted-content))
+       siraben-project--ready
+       siraben-project--environment-ok
+       (not siraben-project--waiting)
+       (not (bound-and-true-p envrc--running))
+       (not (memq (bound-and-true-p envrc--status) '(denied error)))
+       (not (getenv "NIX_DIRENV_DID_FALLBACK"))))
+
 (require 'siraben-c)
 (require 'siraben-coq)
 (require 'siraben-forth)

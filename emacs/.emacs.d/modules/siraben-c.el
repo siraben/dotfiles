@@ -46,7 +46,7 @@
 
 (defun siraben-c-format-on-save ()
   "Use the project's clang-format only when it specifies a style file."
-  (when (and (not (file-remote-p default-directory))
+  (when (and (siraben-format-on-save-p)
              (executable-find "clang-format")
              (or (locate-dominating-file default-directory ".clang-format")
                  (locate-dominating-file default-directory "_clang-format")))
