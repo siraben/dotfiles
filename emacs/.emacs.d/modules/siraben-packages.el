@@ -31,7 +31,7 @@
   (setq straight-recipe-overrides
         '((nil (use-package :type built-in) (bind-key :type built-in)
                (eglot :type built-in) (project :type built-in)
-               (seq :type built-in) (flymake :type built-in)
+               (org :type built-in) (seq :type built-in) (flymake :type built-in)
                (which-key :type built-in) (editorconfig :type built-in)
                (vterm :type built-in))))
   (setq straight-use-package-by-default t
@@ -41,34 +41,19 @@
   ;; Do not turn provisioning/load failures into apparently successful startup.
   (setq use-package-expand-minimally t)
 
-  (setq use-package-compute-statistics t)
+  ;; Load packages as I need them.
+  (setq use-package-always-defer t
+        use-package-compute-statistics init-file-debug
+        use-package-verbose init-file-debug))
 
-  ;; Straight manages updates normally; defer package loading by default.
-  (setq use-package-always-defer t)
-  (setq use-package-verbose t)
-)
-
-(use-package diminish
-  :hook (after-init . siraben--setup-diminish)
-  :config
-  (defun siraben--setup-diminish ()
-    "Configure mode line diminishing."
-    (diminish 'auto-revert-mode)
-    (diminish 'visual-line-mode "vl")
-    (diminish 'auto-fill-function "af")
-    (diminish 'eldoc-mode)
-    (diminish 'abbrev-mode)))
 (use-package multiple-cursors
-  :commands (mc/mark-previous-like-this mc/mark-next-like-this mc/edit-lines mc/mark-more-like-this-extended mc/mark-all-like-this)
   :bind (("C-<" . mc/mark-previous-like-this)
          ("C->" . mc/mark-next-like-this)
          ("C-S-c C-S-c" . mc/edit-lines)
          ("C-M-m" . mc/mark-more-like-this-extended)
          ("s-G" . mc/mark-all-like-this)))
 
-(use-package rainbow-delimiters
-  :hook
-  ((racket-mode . rainbow-delimiters-mode)))
+(use-package rainbow-delimiters)
 
 (use-package markdown-mode
   :hook
@@ -84,31 +69,24 @@
   :commands (magit-dispatch magit-blame)
   :bind
   (("C-x g" . magit-dispatch)
-   ("M-L" . magit-blame))
-  :config
-  ;; Don't show graph by default in log buffers
-  (transient-remove-suffix 'magit-log "-g")
-  ;; (remove-hook 'magit-status-sections-hook 'magit-insert-tags-header)
-  ;; (remove-hook 'magit-status-sections-hook 'magit-insert-status-headers)
-  )
+   ("M-L" . magit-blame)))
 
-(use-package free-keys
-  :commands free-keys)
+;; Don't show the graph by default in log buffers.  Keep the toggle in Magit.
+(with-eval-after-load 'magit-log
+  (put 'magit-log-mode 'magit-log-default-arguments
+       (remove "--graph" (get 'magit-log-mode 'magit-log-default-arguments))))
 
 (use-package yasnippet
-  :diminish yas-minor-mode
-  :hook (after-init . yas-global-mode)
-  :config
-  (setq yas-snippet-dirs `(,(concat siraben-root-dir "snippets"))))
+  :hook ((prog-mode text-mode) . yas-minor-mode)
+  :init
+  (setq yas-snippet-dirs (list (expand-file-name "snippets" siraben-root-dir))))
 
 (use-package yasnippet-snippets)
 
 (use-package paredit
-  :diminish paredit-mode
   :hook ((racket-repl-mode . paredit-mode)))
 
 (use-package undo-tree
-  :diminish undo-tree-mode
   :commands (global-undo-tree-mode)
   :hook ((after-init . global-undo-tree-mode))
   :config
@@ -123,13 +101,12 @@
         `((".*" . ,(siraben-state-directory "undo")))
         undo-tree-auto-save-history t))
 
-(use-package aggressive-indent
-  :diminish aggressive-indent-mode)
+(use-package aggressive-indent)
 
 (use-package corfu
   :hook (after-init . global-corfu-mode)
   :config
-  (setq global-corfu-modes '(not coq-mode)
+  (setq global-corfu-modes '(not coq-mode boogie-mode dafny-mode)
         corfu-auto t
         corfu-auto-prefix 2
         corfu-auto-delay 0.35)
@@ -146,7 +123,7 @@
   (corfu-terminal-mode 1))
 
 (use-package which-key
-  :diminish
+  :straight nil
   :commands (which-key-mode)
   :hook (after-init . which-key-mode))
 
@@ -189,37 +166,6 @@
   :demand
   :config (load-theme 'sanityinc-tomorrow-night t))
 
-(defun siraben--font-has-char-p (font char)
-  "Return non-nil if FONT can render CHAR."
-  (condition-case nil
-      (let ((glyphs (font-get-glyphs font 0 1 (string char))))
-        (and glyphs (aref glyphs 0)))
-    (error nil)))
-
-(defun siraben--has-powerline-glyphs-p ()
-  "Return non-nil if the default font can render Powerline glyph U+E0B0."
-  (when (display-graphic-p)
-    (let ((font (face-attribute 'default :font nil t)))
-      (and (fontp font)
-           (siraben--font-has-char-p font #xE0B0)))))
-
-(use-package spaceline
-  :hook (after-init . siraben--setup-spaceline)
-  :config
-  (defun siraben--setup-spaceline ()
-    "Configure spaceline modeline.
-Uses fancy `utf-8' powerline separators when the default font supplies
-the required Private Use Area glyphs (Powerline / Nerd Fonts), otherwise
-falls back to plain ASCII separators so the mode-line stays readable."
-    (setq powerline-default-separator
-          (if (siraben--has-powerline-glyphs-p) 'utf-8 'bar))
-    (spaceline-emacs-theme)))
-
-(use-package webpaste
-  :config
-  (setq webpaste-provider-priority '("dpaste.de" "ix.io"))
-  (setq webpaste-paste-raw-text t))
-
 (use-package auctex
   :hook (LaTeX-mode . siraben--setup-latex)
   :config
@@ -238,10 +184,7 @@ falls back to plain ASCII separators so the mode-line stays readable."
 
   (defun siraben--setup-latex ()
     "Configure LaTeX mode settings."
-    (siraben-enable-writing-modes)
-    (setq-local TeX-command-extra-options "-no-shell-escape")
-    (auto-fill-mode 1)))
-
+    (setq-local TeX-command-extra-options "-no-shell-escape")))
 
 (use-package inheritenv)
 
@@ -291,15 +234,10 @@ falls back to plain ASCII separators so the mode-line stays readable."
   (advice-add 'eglot :around #'inheritenv-apply)
   (advice-add 'eglot-reconnect :around #'inheritenv-apply))
 
-(use-package esup
-  :commands (esup)
-  :config
-  (setq esup-user-init-file (file-truename "~/.emacs.d/init.el")))
-
 (use-package yaml-mode)
-(use-package build-farm)
 
 (use-package editorconfig
+  :straight nil
   :hook (after-init . editorconfig-mode))
 
 (use-package graphviz-dot-mode)
@@ -326,14 +264,7 @@ falls back to plain ASCII separators so the mode-line stays readable."
   :commands multi-vterm)
 (global-set-key (kbd "<f8>") #'siraben-open-vterm)
 
-(use-package projectile
-  :commands (projectile-mode)
-  :config
-  (define-key projectile-mode-map (kbd "C-c p") 'projectile-command-map))
-
 (use-package kotlin-mode)
-
-(use-package writeroom-mode)
 
 (use-package boogie-friends)
 

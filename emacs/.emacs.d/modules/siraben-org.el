@@ -23,6 +23,7 @@
 ;;; Code:
 
 (use-package org
+  :straight nil
   :init
   ;; Install safety defaults before any Org buffer or export is created.
   (setq org-confirm-babel-evaluate t
@@ -78,7 +79,6 @@
     (setq-local electric-pair-text-pairs electric-pair-pairs))
   (add-hook 'org-mode-hook #'siraben--org-add-electric-pairs)
 
-  (require 'ox-latex)
   (add-to-list 'org-latex-classes '("journal" "\\documentclass[11pt]{journal}"
                                     ("\\section{%s}" . "\\section*{%s}")
                                     ("\\subsection{%s}" . "\\subsection*{%s}")
@@ -90,43 +90,26 @@
                                     ("\\subsection{%s}" . "\\subsection*{%s}")
                                     ("\\subsubsection{%s}" . "\\subsubsection*{%s}")
                                     ("\\paragraph{%s}" . "\\paragraph*{%s}")
-                                    ("\\subparagraph{%s}" . "\\subparagraph*{%s}")))
-  )
+                                    ("\\subparagraph{%s}" . "\\subparagraph*{%s}"))))
 
 (use-package gnuplot)
 (use-package htmlize)
 (use-package edit-indirect)
-(use-package org-wc)
 
 (use-package laas
   :hook ((LaTeX-mode org-mode) . laas-mode)
-  :config ; do whatever here
+  :config
   (aas-set-snippets 'laas-mode
-    :cond #'laas-org-mathp
+    :cond #'laas-mathp
     "supp" "\\supp"
     "On" "O(n)"
     "O1" "O(1)"
     "Olog" "O(\\log n)"
     "Olon" "O(n \\log n)"
-    ;; bind to functions!
-    "Sum" (lambda () (interactive)
-            (yas-expand-snippet "\\sum_{$1}^{$2} $0"))
-    )
-  (aas-set-snippets 'laas-mode
-    :cond #'texmathp
-    "supp" "\\supp"
-    "On" "O(n)"
-    "O1" "O(1)"
-    "Olog" "O(\\log n)"
-    "Olon" "O(n \\log n)"
-    ;; bind to functions!
     "Sum" (lambda () (interactive)
             (yas-expand-snippet "\\sum_{$1}^{$2} $0"))
     "lr" (lambda () (interactive)
-           (yas-expand-snippet "\\left($0\\right)"))
-    )
-  (apply #'aas-set-snippets 'laas-mode laas-basic-snippets)
-  )
+           (yas-expand-snippet "\\left($0\\right)"))))
 
 (provide 'siraben-org)
 ;;; siraben-org.el ends here

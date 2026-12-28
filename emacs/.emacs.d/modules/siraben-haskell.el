@@ -61,9 +61,7 @@
     ;; `interactive-haskell-mode' shells out to ghci/cabal/stack; only
     ;; turn it on when one of them is installed.
     (when (siraben-have-p '("ghci" "cabal" "stack" "ghc"))
-      (interactive-haskell-mode t)
-      (when (fboundp 'diminish)
-        (diminish 'interactive-haskell-mode)))
+      (interactive-haskell-mode 1))
     (setq-local prettify-symbols-alist haskell-prettify-symbols-alist)
     (prettify-symbols-mode 1)
     (haskell-indentation-mode t))
