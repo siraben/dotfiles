@@ -149,7 +149,8 @@ can supply servers that are absent from the initial PATH."
   "Display a buffer listing which optional tools are detected.
 Useful to see at a glance what is enabled on the current host."
   (interactive)
-  (let ((buf (get-buffer-create "*siraben-capabilities*"))
+  (let ((source (current-buffer))
+        (buf (get-buffer-create "*siraben-capabilities*"))
         (tools '(;; LSP servers
                  "basedpyright-langserver" "pyright-langserver" "pylsp"
                  "rust-analyzer"
@@ -182,7 +183,7 @@ Useful to see at a glance what is enabled on the current host."
         (dolist (tool tools)
           (insert (format "  %-40s %s\n"
                           tool
-                          (or (siraben-have-p tool) "—"))))
+                          (or (with-current-buffer source (siraben-have-p tool)) "—"))))
         (special-mode)))
     (pop-to-buffer buf)))
 
