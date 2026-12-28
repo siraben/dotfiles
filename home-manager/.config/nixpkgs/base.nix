@@ -52,6 +52,10 @@ in
     VISUAL = editor;
     TZ = lib.mkDefault timeZone;
   }
+  // (lib.optionalAttrs (profile == "full") {
+    # Let emacsclient start a daemon when there is no running server.
+    ALTERNATE_EDITOR = "";
+  })
   // (lib.optionalAttrs isDarwin {
     HOMEBREW_NO_AUTO_UPDATE = 1;
     HOMEBREW_NO_ANALYTICS = 1;

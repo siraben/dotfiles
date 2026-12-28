@@ -10,7 +10,14 @@ let
   isFull = profile == "full";
   whenNotMinimal = lib.optionals (!isMinimal);
   whenFull = lib.optionals isFull;
-  my-emacs = with pkgs; emacs.pkgs.withPackages (p: [ p.vterm ]);
+  my-emacs = pkgs.emacs.pkgs.withPackages (p: [
+    p.vterm
+    (p.treesit-grammars.with-grammars (g: [
+      g.tree-sitter-rust
+      g.tree-sitter-typescript
+      g.tree-sitter-tsx
+    ]))
+  ]);
   wayland-packages = whenFull (
     with pkgs;
     [
