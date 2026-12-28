@@ -24,7 +24,6 @@
 ;; Code auto completion packages for C code.
 (use-package clang-format+)
 
-(require 'cc-mode)
 (defvar c-prettify-symbols-alist
   '(("->"     . ?→)
     ("!"      . ?¬)
@@ -39,19 +38,10 @@
     ("..."    . ?…)
     ("*"      . ?∗)
     ("="      . ?≔)
-    ;; ("uint32_t" . (?ℕ (Br . Bl) ?₃
-    ;;                   (Br . Bl) ?₂))
-    ;; ("uint8_t" . (?ℕ (Br . Bl) ?₈))
-    ;; ("bool" .  ?𝔹)
-    ;; ("Uint32" . ,(string-to-symbols "ℕ₃₂"))
-    ;; ("Uint8" . ,(string-to-symbols "ℕ₈"))
-    ;; ("union" . ?∪)
     ("x_1" . (?x (Br . Bl) ?₁))
     ("x_2" . (?x (Br . Bl) ?₂))
     ("y_1" . (?y (Br . Bl) ?₁))
-    ("y_2" . (?y (Br . Bl) ?₂))
-    ;; ("NULL"   . ?∅)
-    ))
+    ("y_2" . (?y (Br . Bl) ?₂))))
 
 (require 'siraben-capabilities)
 
@@ -61,22 +51,18 @@
              (siraben-have-p "clang-format"))
     (clang-format+-mode 1)))
 
-(add-hook 'c-mode-hook (lambda ()
-                         (electric-pair-local-mode t)
-                         (electric-indent-local-mode 1)
-                         (siraben--maybe-enable-clang-format)
-                         (setq-local prettify-symbols-alist c-prettify-symbols-alist)
-                         (prettify-symbols-mode 1)
-                         ;; (lsp)
-                         ))
+(defun siraben-c-setup ()
+  "Configure C indentation and symbols."
+  (electric-indent-local-mode 1)
+  (setq-local prettify-symbols-alist c-prettify-symbols-alist)
+  (prettify-symbols-mode 1))
 
-(add-hook 'c++-mode-hook (lambda ()
-                           (siraben--maybe-enable-clang-format)
-                           (electric-pair-local-mode t)
-                           ;; (lsp)
-                           ))
+(add-hook 'c-mode-hook #'siraben-c-setup)
+(add-hook 'c-mode-hook #'siraben--maybe-enable-clang-format)
+(add-hook 'c++-mode-hook #'siraben--maybe-enable-clang-format)
 
-(define-key c-mode-base-map (kbd "s-b") 'recompile)
+(with-eval-after-load 'cc-mode
+  (define-key c-mode-base-map (kbd "s-b") #'recompile))
 
 (provide 'siraben-c)
 ;;; siraben-c.el ends here

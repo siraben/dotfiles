@@ -26,13 +26,11 @@
 (defun siraben-enable-lisp-editing-modes ()
   "Enables a collection of modes for editing Lisp code."
   (interactive)
-  (progn (setq show-paren-style 'mixed)
-         (electric-pair-local-mode -1)
-	 (paredit-mode            t)
-	 (rainbow-delimiters-mode t)
-	 (aggressive-indent-mode  t)
-	 (show-paren-mode         t)
-	 (undo-tree-mode          t)))
+  (setq-local show-paren-style 'mixed)
+  (electric-pair-local-mode -1)
+  (paredit-mode 1)
+  (rainbow-delimiters-mode 1)
+  (aggressive-indent-mode 1))
 
 (defvar siraben-lispy-mode-hooks
   '(clojure-mode-hook
@@ -55,14 +53,11 @@
   "Configure IELM mode."
   (siraben-enable-lisp-editing-modes)
   (undo-tree-mode -1)
-  (paredit-mode 1)
   (aggressive-indent-mode -1))
 
 (add-hook 'emacs-lisp-mode-hook #'flymake-mode)
 
 (use-package racket-mode
-  :config
-  (add-to-list 'auto-mode-alist '("\\.rkt\\'" . racket-mode))
   :hook (racket-mode . racket-xp-mode))
 
 (provide 'siraben-lisp)

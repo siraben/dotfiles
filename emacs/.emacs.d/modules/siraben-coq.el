@@ -27,21 +27,20 @@
   (setq proof-three-window-mode-policy 'hybrid))
 
 (use-package company-coq
-  :after coq
   :commands company-coq-mode
-  :bind ("C-M-h" . company-coq-toggle-definition-overlay)
   :config
   (setq company-coq-live-on-the-edge nil)
   (setq company-coq-disabled-features '(spinner)))
 
-(add-hook 'coq-mode-hook
-          (lambda ()
-            (siraben-prog-mode-defaults)
-            (corfu-mode -1)
-            (company-coq-mode 1)
-            (undo-tree-mode t)
-            (electric-indent-local-mode 1)))
+(with-eval-after-load 'coq-mode
+  (define-key coq-mode-map (kbd "C-M-h") #'company-coq-toggle-definition-overlay))
 
+(defun siraben-coq-setup ()
+  "Use Company for Proof General's Coq integration."
+  (company-coq-mode 1)
+  (electric-indent-local-mode 1))
+
+(add-hook 'coq-mode-hook #'siraben-coq-setup)
 
 (provide 'siraben-coq)
 ;;; siraben-coq.el ends here
