@@ -15,6 +15,7 @@
  ("corfu" . "15fed49c97bf6b2436641714ae15bbd2f3e37b77")
  ("corfu-terminal" . "501548c3d51f926c687e8cd838c5865ec45d03cc")
  ("dash.el" . "d746dd9edcb67a108818beb0cdc78dc1cb466832")
+ ("dashboard" . "a2c49ba27f3a906fd8b059da55104c1ec562b8b6")
  ("ediprolog" . "de0ca05024c4dc6af9f3863a5c3eb06beec6de82")
  ("edit-indirect" . "82a28d8a85277cfe453af464603ea330eae41c05")
  ("el-get" . "5c1e9c10860f35a1ee6e56b8d19505913b1c2ff2")
