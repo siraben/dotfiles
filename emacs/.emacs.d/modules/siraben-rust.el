@@ -21,26 +21,35 @@
 
 ;;; Code:
 
-(use-package rustic
-  :mode ("\\.rs\\'" . rustic-mode)
-  :init
-  ;; Only the capability hook owns LSP startup and Flymake diagnostics.
-  (setq rustic-lsp-client 'eglot
-        rustic-lsp-setup-p nil
-        rustic-format-trigger nil)
-  :config
-  (require 'siraben-capabilities)
-  ;; Only auto-format on save when rustfmt is actually installed; otherwise
-  ;; every save would error out on Windows / minimal systems.
-  (add-hook 'rustic-mode-hook
-            (lambda ()
-              (setq-local rustic-format-trigger
-                          (when (siraben-have-p "rustfmt") 'on-save))))
-  (defun siraben--rust-mode-setup ()
-    "Configure Rust mode settings."
-    (local-set-key (kbd "s-b") 'recompile)
-    (subword-mode 1))
-  (add-hook 'rustic-mode-hook #'siraben--rust-mode-setup))
+(use-package rust-mode)
+
+(defun siraben-rust-mode ()
+  "Use the native parser when available and rust-mode otherwise."
+  (interactive)
+  (if (and (require 'treesit nil t) (fboundp 'rust-ts-mode)
+           (treesit-ready-p 'rust t))
+      (rust-ts-mode)
+    (rust-mode)))
+
+(defun siraben-rust-format-on-save ()
+  "Look up rustfmt at save time so environment changes take effect."
+  (when (and (not (file-remote-p default-directory))
+             (executable-find "rustfmt"))
+    (if (and (featurep 'eglot) (eglot-managed-p))
+        ;; rust-analyzer knows the crate's edition.
+        (eglot-format-buffer)
+      (require 'rust-rustfmt)
+      (rust-format-buffer))))
+
+(defun siraben-rust-setup ()
+  "Share Rust bindings and formatting between both major modes."
+  (local-set-key (kbd "s-b") #'recompile)
+  (subword-mode 1)
+  (add-hook 'before-save-hook #'siraben-rust-format-on-save nil t))
+
+(add-to-list 'auto-mode-alist '("\\.rs\\'" . siraben-rust-mode))
+(add-hook 'rust-mode-hook #'siraben-rust-setup)
+(add-hook 'rust-ts-mode-hook #'siraben-rust-setup)
 
 (provide 'siraben-rust)
 ;;; siraben-rust.el ends here
