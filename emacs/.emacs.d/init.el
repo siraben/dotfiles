@@ -73,6 +73,7 @@
 (require 'siraben-packages)
 (require 'siraben-projects)
 (require 'siraben-ui)
+(require 'siraben-modeline)
 (require 'siraben-fonts)
 (require 'siraben-keybindings)
 (require 'siraben-editor)
