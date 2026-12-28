@@ -59,12 +59,11 @@
     (diminish 'eldoc-mode)
     (diminish 'abbrev-mode)))
 (use-package multiple-cursors
-  :defer 3
-  :commands (mc/mark-previous-like-this mc/mark-next-like-this mc/edit-lines mc/mark-more-like-this mc/mark-all-like-this)
+  :commands (mc/mark-previous-like-this mc/mark-next-like-this mc/edit-lines mc/mark-more-like-this-extended mc/mark-all-like-this)
   :bind (("C-<" . mc/mark-previous-like-this)
          ("C->" . mc/mark-next-like-this)
          ("C-S-c C-S-c" . mc/edit-lines)
-         ("C-M-m" . mc/mark-more-like-this)
+         ("C-M-m" . mc/mark-more-like-this-extended)
          ("s-G" . mc/mark-all-like-this)))
 
 (use-package rainbow-delimiters
@@ -178,10 +177,7 @@
   :hook (after-init . marginalia-mode))
 
 (use-package consult
-  :bind (("C-h a"   . consult-apropos)
-         ("C-x C-f" . find-file)
-         ("M-x"     . execute-extended-command)
-         ("C-x b"   . consult-buffer)
+  :bind (("C-x b"   . consult-buffer)
          ("C-x C-b" . consult-buffer)
          ("M-G"     . consult-ripgrep)
          ("M-g g"   . consult-goto-line)
@@ -247,9 +243,6 @@ falls back to plain ASCII separators so the mode-line stays readable."
     (auto-fill-mode 1)))
 
 
-(use-package flycheck
-  :diminish)
-
 (use-package inheritenv)
 
 (defvar-local siraben-envrc--timer nil
@@ -296,13 +289,7 @@ falls back to plain ASCII separators so the mode-line stays readable."
   :config
   ;; Wrap public entry points rather than Eglot's private connection API.
   (advice-add 'eglot :around #'inheritenv-apply)
-  (advice-add 'eglot-reconnect :around #'inheritenv-apply)
-  (add-hook 'envrc-after-update-hook
-            (lambda ()
-              (siraben-capabilities-refresh)
-              (if (and (featurep 'eglot) (eglot-managed-p))
-                  (eglot-reconnect (eglot-current-server))
-                (siraben-eglot-ensure-if-server-available)))))
+  (advice-add 'eglot-reconnect :around #'inheritenv-apply))
 
 (use-package esup
   :commands (esup)
@@ -313,8 +300,7 @@ falls back to plain ASCII separators so the mode-line stays readable."
 (use-package build-farm)
 
 (use-package editorconfig
-  :config
-  (editorconfig-mode 1))
+  :hook (after-init . editorconfig-mode))
 
 (use-package graphviz-dot-mode)
 
@@ -403,8 +389,12 @@ REGISTER, SERVER, METHOD, ID and OPTIONS follow `eglot-register-capability'."
   (advice-add 'eglot-register-capability :around #'siraben-eglot-skip-transient-watches)
   ;; Contacts resolve in the requesting buffer, after envrc has run.
   (dolist (entry siraben-lsp-servers)
-    (add-to-list 'eglot-server-programs
-                 (cons (car entry) #'siraben-eglot-contact))))
+    ;; Let the bundled client keep related modes and their language IDs.
+    (unless (memq (car entry)
+                  '(js-mode js-ts-mode typescript-mode typescript-ts-mode tsx-ts-mode
+                    c-mode c++-mode c-ts-mode c++-ts-mode tuareg-mode))
+      (add-to-list 'eglot-server-programs
+                   (cons (car entry) #'siraben-eglot-contact)))))
 
 (provide 'siraben-packages)
 ;;; siraben-packages.el ends here
