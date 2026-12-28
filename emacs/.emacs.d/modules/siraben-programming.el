@@ -25,10 +25,8 @@
 
 (defun siraben-prog-mode-defaults ()
   "Default programming mode hook, useful with any programming language."
-  (electric-pair-local-mode +1)
-  
-  (set (make-local-variable 'comment-auto-fill-only-comments) t)
-  
+  (electric-pair-local-mode 1)
+  (setq-local comment-auto-fill-only-comments t)
   (font-lock-add-keywords
    nil '(("\\<\\(\\(FIX\\(ME\\)?\\|TODO\\|REFACTOR\\):\\)"
           1 font-lock-warning-face t))))
@@ -41,7 +39,7 @@
 ;; Color only the new process output, not the entire growing buffer.
 (add-hook 'compilation-filter-hook #'ansi-color-compilation-filter)
 
-(add-hook 'after-init-hook (lambda () (require 'siraben-c)))
+(require 'siraben-c)
 (require 'siraben-coq)
 (require 'siraben-forth)
 (require 'siraben-haskell)

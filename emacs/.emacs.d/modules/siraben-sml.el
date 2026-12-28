@@ -22,8 +22,7 @@
 
 (use-package sml-mode
   :hook ((sml-mode inferior-sml-mode) . (lambda ()
-                                                    (paredit-mode -1)
-                                                    (electric-indent-local-mode -1))))
+                                         (electric-indent-local-mode -1))))
 
 (use-package ob-sml)
 

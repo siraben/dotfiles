@@ -21,22 +21,21 @@
 
 ;;; Code:
 
-(use-package prolog)
+(use-package prolog
+  :straight nil)
 
 (use-package ediprolog
   :commands (ediprolog-dwim)
   :after prolog
   :bind (:map prolog-mode-map
               ("C-c C-c" . ediprolog-dwim)
-	          ("C-c M-o" . ediprolog-remove-interactions))
+              ("C-c M-o" . ediprolog-remove-interactions))
   :config
   (setq ediprolog-system 'swi))
 
-(add-hook 'after-init-hook
-          (lambda ()
-            (autoload 'prolog-mode "prolog" "Major mode for editing Prolog programs." t)
-            (add-to-list 'auto-mode-alist '("\\.pl\\'" . prolog-mode))
-            (add-to-list 'auto-mode-alist '("\\.plt\\'" . prolog-mode))))
+;; Leave .pl and .plt to Emacs and Gnuplot.  Prolog projects can use
+;; a directory-local auto-mode-alist for ambiguous extensions.
+(add-to-list 'auto-mode-alist '("\\.prolog\\'" . prolog-mode))
 
 (provide 'siraben-prolog)
 ;;; siraben-prolog.el ends here
