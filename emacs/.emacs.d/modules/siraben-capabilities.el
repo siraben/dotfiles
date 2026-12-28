@@ -58,7 +58,6 @@ PROGRAM is a string (or list of alternatives) accepted by
 (defvar siraben-lsp-servers
   '((python-mode . (("basedpyright-langserver" "--stdio") ("pyright-langserver" "--stdio") ("pylsp") ("jedi-language-server")))
     (python-ts-mode . (("basedpyright-langserver" "--stdio") ("pyright-langserver" "--stdio") ("pylsp") ("jedi-language-server")))
-    (rustic-mode . (("rust-analyzer")))
     (rust-mode . (("rust-analyzer")))
     (rust-ts-mode . (("rust-analyzer")))
     (typescript-mode . (("typescript-language-server" "--stdio")))

@@ -294,7 +294,6 @@ REGISTER, SERVER, METHOD, ID and OPTIONS follow `eglot-register-capability'."
   ;; `siraben-lsp-servers' / `siraben-eglot-ensure-if-server-available'.
   :hook ((python-mode . siraben-eglot-ensure-if-server-available)
          (python-ts-mode . siraben-eglot-ensure-if-server-available)
-         (rustic-mode . siraben-eglot-ensure-if-server-available)
          (rust-mode . siraben-eglot-ensure-if-server-available)
          (rust-ts-mode . siraben-eglot-ensure-if-server-available)
          (typescript-mode . siraben-eglot-ensure-if-server-available)
