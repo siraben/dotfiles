@@ -33,7 +33,7 @@
 
 (defun siraben-rust-format-on-save ()
   "Look up rustfmt at save time so environment changes take effect."
-  (when (and (not (file-remote-p default-directory))
+  (when (and (siraben-format-on-save-p)
              (executable-find "rustfmt"))
     (if (and (featurep 'eglot) (eglot-managed-p))
         ;; rust-analyzer knows the crate's edition.
