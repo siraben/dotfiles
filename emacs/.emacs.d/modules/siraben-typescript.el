@@ -12,7 +12,7 @@
   (interactive)
   (let* ((tsx (and buffer-file-name (string-match-p "\\.tsx\\'" buffer-file-name)))
          (language (if tsx 'tsx 'typescript)))
-    (if (treesit-ready-p language t)
+    (if (and (require 'treesit nil t) (treesit-ready-p language t))
         (if tsx (tsx-ts-mode) (typescript-ts-mode))
       (typescript-mode))))
 
