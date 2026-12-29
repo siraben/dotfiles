@@ -83,7 +83,15 @@
   :init
   (setq yas-snippet-dirs (list (expand-file-name "snippets" siraben-root-dir))))
 
-(use-package yasnippet-snippets)
+(use-package yasnippet-snippets
+  ;; Parse packaged snippets once per rebuild.  Leave personal snippets
+  ;; editable and keep generated files out of both source trees.
+  :straight (yasnippet-snippets
+             :post-build
+             (progn
+               (require 'yasnippet)
+               (yas-compile-directory
+                (straight--build-dir "yasnippet-snippets" "snippets")))))
 
 (use-package paredit
   :hook ((racket-repl-mode . paredit-mode)))
