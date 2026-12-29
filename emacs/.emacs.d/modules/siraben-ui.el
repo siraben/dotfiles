@@ -26,9 +26,6 @@
 (blink-cursor-mode -1)
 (setq ring-bell-function 'ignore)
 
-;; Disable startup screen.
-(setq inhibit-startup-screen t)
-
 ;; Nice scrolling.
 (setq scroll-margin 0
       scroll-conservatively 100000
@@ -38,8 +35,6 @@
 
 (defun siraben--setup-ui-modes ()
   "Setup UI-related modes."
-  (when (display-graphic-p)
-    (scroll-bar-mode -1))
   (display-time-mode 1)
   (winner-mode 1))
 

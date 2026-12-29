@@ -18,40 +18,19 @@
 ;;; Commentary:
 
 ;; Welcome to siraben's Emacs init file!
-;; This is the first to be executed by Emacs.
+;;
+;; See early-init.el for the initial frame settings.  The rest of my
+;; configuration lives in modules/, loaded in order below.
 
 ;;; Code:
 
-;; Store original values for restoration
-(defvar siraben--gc-cons-threshold (* 64 1024 1024))
-(defvar siraben--gc-cons-percentage 0.1)
+(setq gc-cons-threshold (* 64 1024 1024)
+      gc-cons-percentage 0.1
+      read-process-output-max (* 1024 1024))
 
-;; Raise the collection threshold without disabling file handlers.
-(setq gc-cons-threshold most-positive-fixnum
-      gc-cons-percentage 0.8)
-
-;; Restore settings after initialization
-(add-hook 'emacs-startup-hook
-          (lambda ()
-            (setq gc-cons-threshold siraben--gc-cons-threshold
-                  gc-cons-percentage siraben--gc-cons-percentage)
-            (garbage-collect)) t)
-
-;; Improve subprocess performance
-(setq read-process-output-max (* 1024 1024)) ; 1MB
-
-;; Remove UI elements early to prevent flashing
-(when (fboundp 'tool-bar-mode)
-  (tool-bar-mode -1))
-(when (fboundp 'menu-bar-mode)
-  (menu-bar-mode -1))
-
-;; Configure frame settings
-(add-hook 'window-setup-hook
-          (lambda ()
-            (when (display-graphic-p)
-              (scroll-bar-mode -1)
-              (setq-default cursor-type 'box))))
+;; Keep scratch at home without changing a project buffer on init reload.
+(when (eq (current-buffer) (get-buffer "*scratch*"))
+  (setq default-directory "~/"))
 
 ;; Define configuration directories
 (defvar siraben-root-dir user-emacs-directory
@@ -67,32 +46,28 @@
 ;; Set custom file location (but don't load it automatically)
 (setq custom-file (expand-file-name "custom.el" siraben-root-dir))
 
-;; Load configuration modules
-(require 'siraben-core)
-(require 'siraben-capabilities)
-(require 'siraben-packages)
-(require 'siraben-projects)
-(require 'siraben-ui)
-(require 'siraben-modeline)
-(require 'siraben-fonts)
-(require 'siraben-keybindings)
-(require 'siraben-editor)
-(require 'siraben-programming)
-(require 'siraben-shell)
-(require 'siraben-org)
+;; Give package loading more headroom.  The interactive limits return
+;; automatically, including when a module signals an error.
+(let ((gc-cons-threshold (* 128 1024 1024))
+      (gc-cons-percentage 0.6))
+  ;; Load configuration modules
+  (require 'siraben-core)
+  (require 'siraben-capabilities)
+  (require 'siraben-packages)
+  (require 'siraben-projects)
 
-;; Load OS-specific configuration
-(pcase system-type
-  ('gnu/linux (require 'siraben-linux))
-  ('darwin (require 'siraben-macos)))
+  (require 'siraben-ui)
+  (require 'siraben-modeline)
+  (require 'siraben-fonts)
+  (require 'siraben-editor)
+  (require 'siraben-keybindings)
+  (require 'siraben-programming)
+  (require 'siraben-shell)
+  (require 'siraben-org)
 
-;; Bound interactive collection pauses after startup.
-(setq gc-cons-threshold siraben--gc-cons-threshold
-      gc-cons-percentage 0.1)
-
-;; Configure startup behavior
-(setq inhibit-startup-message t
-      initial-scratch-message nil
-      default-directory "~/")
+  ;; Load OS-specific configuration
+  (pcase system-type
+    ('gnu/linux (require 'siraben-linux))
+    ('darwin (require 'siraben-macos))))
 
 ;;; init.el ends here
