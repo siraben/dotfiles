@@ -56,7 +56,6 @@
   (setq flyspell-issue-message-flag nil))
 
 (require 'elec-pair)
-(require 'ispell)
 
 (defvar-local siraben-writing-pair-base-predicate nil
   "Original buffer predicate before installing the writing policy.")
@@ -72,6 +71,8 @@
 Enables auto-fill mode and spell checking."
   (interactive)
   (auto-fill-mode 1)
+  ;; Let Ispell choose a backend from the PATH available when writing starts.
+  (require 'ispell)
   (when (executable-find ispell-program-name)
     (flyspell-mode 1))
   (electric-pair-local-mode 1)

@@ -21,11 +21,8 @@
 
 ;;; Code:
 
-(require 'scheme)
-(require 'ispell)
-
-(setq ispell-program-name  "aspell")
-(setq scheme-program-name  "guile")
+(with-eval-after-load 'ispell
+  (setq ispell-program-name "aspell"))
 
 (provide 'siraben-linux)
 
