@@ -142,8 +142,23 @@
       (add-to-list 'exec-path-from-shell-variables variable t))
     (exec-path-from-shell-initialize)))
 
+(defun siraben-vertico-fit ()
+  "Keep the prompt visible on short frames and in stacked layouts."
+  (when (and vertico-mode minibuffer-completion-table)
+    ;; Reverse display puts all candidates before point.  If the overlay
+    ;; can't fit, Emacs can scroll the entire prompt out of view.
+    (let ((root (frame-root-window)))
+      (setq-local vertico-count
+                  (max 1 (min vertico-count (/ (frame-height) 3)
+                              (- (window-total-height root) (window-min-size root) 1)))))))
+
 (use-package vertico
-  :hook (after-init . vertico-mode))
+  :hook (after-init . vertico-mode)
+  :config
+  ;; Keep the input on the last row as candidates arrive or disappear.
+  (setq vertico-resize nil)
+  (vertico-reverse-mode 1)
+  (add-hook 'minibuffer-setup-hook #'siraben-vertico-fit 90))
 
 (use-package orderless
   :demand
