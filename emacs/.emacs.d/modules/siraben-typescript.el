@@ -5,7 +5,11 @@
 ;; Grammar installation is explicit, never a side effect of visiting a file.
 
 ;;; Code:
-(use-package typescript-mode)
+(use-package typescript-mode
+  :init
+  ;; Native TypeScript inherits from this deferred fallback.  Declare its
+  ;; parent now so Emacs and YASnippet agree on the order of inherited modes.
+  (derived-mode-add-parents 'typescript-mode '(prog-mode)))
 
 (defun siraben-typescript-mode ()
   "Select native TypeScript/TSX when its grammar is ready, else legacy mode."
@@ -18,8 +22,10 @@
 
 (add-to-list 'auto-mode-alist '("\\.tsx?\\'" . siraben-typescript-mode))
 (setq typescript-indent-level 2
-      typescript-ts-mode-indent-offset 2
       js-indent-level 2)
+(if (>= emacs-major-version 31)
+    (setq typescript-ts-indent-offset 2)
+  (setq typescript-ts-mode-indent-offset 2))
 
 (provide 'siraben-typescript)
 ;;; siraben-typescript.el ends here
