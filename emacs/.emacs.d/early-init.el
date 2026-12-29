@@ -26,6 +26,10 @@
       inhibit-startup-screen t
       initial-scratch-message nil)
 
+;; Log background compiler diagnostics without splitting the active window.
+(setq native-comp-async-report-warnings-errors 'silent)
+
+;; Remove UI elements early to prevent flashing
 (menu-bar-mode -1)
 (when (fboundp 'tool-bar-mode)
   (tool-bar-mode -1))
