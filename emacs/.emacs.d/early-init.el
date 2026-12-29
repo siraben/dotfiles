@@ -22,6 +22,19 @@
 
 ;;; Code:
 
-(setq package-enable-at-startup nil)
+(setq package-enable-at-startup nil
+      inhibit-startup-screen t
+      initial-scratch-message nil)
+
+(menu-bar-mode -1)
+(when (fboundp 'tool-bar-mode)
+  (tool-bar-mode -1))
+(when (fboundp 'scroll-bar-mode)
+  (scroll-bar-mode -1))
+(setq-default cursor-type 'box)
+
+(when (eq system-type 'darwin)
+  (add-to-list 'default-frame-alist '(ns-transparent-titlebar . t))
+  (add-to-list 'default-frame-alist '(ns-appearance . dark)))
 
 ;;; early-init.el ends here
