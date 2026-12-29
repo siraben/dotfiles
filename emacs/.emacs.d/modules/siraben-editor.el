@@ -67,14 +67,14 @@
            (funcall siraben-writing-pair-base-predicate char))))
 
 (defun siraben-enable-writing-modes ()
-  "Enable writing modes for writing prose.
-Enables auto-fill mode and spell checking."
+  "Enable pairing and visual wrapping, with spelling and filling for prose."
   (interactive)
-  (auto-fill-mode 1)
-  ;; Let Ispell choose a backend from the PATH available when writing starts.
-  (require 'ispell)
-  (when (executable-find ispell-program-name)
-    (flyspell-mode 1))
+  ;; yaml-mode derives from text-mode.  Hard wrapping can break a scalar.
+  (unless (derived-mode-p 'yaml-mode 'yaml-ts-mode)
+    (auto-fill-mode 1)
+    (require 'ispell)
+    (when (executable-find ispell-program-name)
+      (flyspell-mode 1)))
   (electric-pair-local-mode 1)
   (unless (eq electric-pair-inhibit-predicate #'siraben-writing-pair-inhibit-p)
     (setq-local siraben-writing-pair-base-predicate electric-pair-inhibit-predicate)
