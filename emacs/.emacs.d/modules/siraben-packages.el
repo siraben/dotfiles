@@ -26,6 +26,8 @@
 ;; compiler and runtime environments before expanding package declarations.
 (eval-and-compile
   (require 'siraben-bootstrap)
+  ;; Track saves in Emacs.  Reserve full checkout scans for straight-check-all.
+  (defvar straight-check-for-modifications '(check-on-save find-when-checking))
   ;; Emacs owns these libraries, including transitive dependencies.  Nix owns
   ;; the matched vterm Lisp/native pair; straight must not build another copy.
   (setq straight-recipe-overrides
