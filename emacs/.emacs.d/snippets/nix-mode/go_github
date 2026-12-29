@@ -12,10 +12,10 @@ buildGoModule rec {
     owner = "$3";
     repo = "$1";
     rev = "${4:v\$\{version\}}";
-    sha256 = lib.fakeSha256;
+    hash = lib.fakeHash;
   };
 
-  vendorSha256 = lib.fakeSha256;
+  vendorHash = lib.fakeHash;
 
   meta = with lib; {
     description = "$5";
